@@ -18,7 +18,7 @@ index.js
  ├─ plugins/OWNER/update.js applyUpdateIfExists()
  ├─ lib/database.js initDatabase()     -> buka SQLite, buat tabel, migrasi
  ├─ lib/startup.js start_app()
- │   ├─ showServerInfo()               -> banner + cek APIKEY (exit kalau 403)
+ │   ├─ showServerInfo()               -> banner informasi server
  │   └─ connectToWhatsApp()            -> lib/connection.js  ⚠ TIDAK di-await
  └─ pasang handler uncaughtException / unhandledRejection / SIGTERM / SIGINT
 ```
@@ -221,4 +221,3 @@ Lapisan penangkapan error:
 | Permission | `isOwner()` / `isPremiumUser()` di `lib/users.js`, `checkIfAdmin()` di `lib/utils.js` |
 | Anti-spam / anti-link / badword | `lib/spamDetection.js`, `lib/badwordDetection.js`, `handle/MODE ON/handler.js` |
 | Payment / credit | kolom `money` & `limit_count` di tabel `users`; `transferBalance()` atomik |
-| Panel Pterodactyl | `lib/panel.js` + `plugins/PANEL/*` |

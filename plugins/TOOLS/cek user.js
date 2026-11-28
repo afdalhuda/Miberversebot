@@ -1,5 +1,6 @@
 import { findUser } from '../../lib/users.js';
 import { sendMessageWithMention, convertToJid } from '../../lib/utils.js';
+import config from '../../config.js';
 
 /* ===================== UTILS ===================== */
 
@@ -52,7 +53,7 @@ async function handle(sock, messageInfo) {
   const text = `✅ *Informasi User*
 
 👤 *ID:* @${number.split('@')[0]}
-💎 *Limit:* ${userData.limit || 0}
+💎 *Limit:* ${config.unlimited_limit ? 'Unlimited' : userData.limit || 0}
 💰 *Money:* ${userData.money || 0}
 ⭐ *Level:* ${userData.level || 0}`;
 

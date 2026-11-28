@@ -29,8 +29,6 @@ const featureList = [
   { name: 'antipolling', label: 'ᴀɴᴛɪᴘᴏʟʟɪɴɢ' },
   { name: 'antispamchat', label: 'ᴀɴᴛɪsᴘᴀᴍᴄʜᴀᴛ' },
   { name: 'antivirtex', label: 'ᴀɴᴛɪᴠɪʀᴛᴇx' },
-  { name: 'autoai', label: 'ᴀᴜᴛᴏᴀɪ' },
-  { name: 'autosimi', label: 'ᴀᴜᴛᴏsɪᴍɪ' },
   { name: 'autorusuh', label: 'ᴀᴜᴛᴏʀᴜsᴜʜ' },
   { name: 'badword', label: 'ʙᴀᴅᴡᴏʀᴅ' },
   { name: 'badwordv2', label: 'ʙᴀᴅᴡᴏʀᴅv2' },

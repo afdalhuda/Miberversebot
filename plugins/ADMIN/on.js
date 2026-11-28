@@ -29,16 +29,6 @@ const featureList = [
   { name: 'antipolling', label: 'ᴀɴᴛɪᴘᴏʟʟɪɴɢ' },
   { name: 'antispamchat', label: 'ᴀɴᴛɪsᴘᴀᴍᴄʜᴀᴛ' },
   { name: 'antivirtex', label: 'ᴀɴᴛɪᴠɪʀᴛᴇx' },
-  {
-    name: 'autoai',
-    label: 'ᴀᴜᴛᴏᴀɪ',
-    desc: '_Untuk menggunakan fitur ini silakan balas chat bot atau sebut *ai* di setiap pesan_',
-  },
-  {
-    name: 'autosimi',
-    label: 'ᴀᴜᴛᴏsɪᴍɪ',
-    desc: '_Untuk menggunakan fitur ini silakan balas chat bot atau sebut *simi* di setiap pesan_',
-  },
   { name: 'autorusuh', label: 'ᴀᴜᴛᴏʀᴜsᴜʜ' },
   { name: 'badword', label: 'ʙᴀᴅᴡᴏʀᴅ' },
   { name: 'badwordv2', label: 'ʙᴀᴅᴡᴏʀᴅv2' },

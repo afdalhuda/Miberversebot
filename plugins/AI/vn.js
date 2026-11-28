@@ -1,9 +1,6 @@
-import ApiAutoresbotModule from "api-autoresbot";
-const ApiAutoresbot = ApiAutoresbotModule.default || ApiAutoresbotModule;
 
 import fs from "fs/promises";
 import path from "path";
-import config from "../../config.js";
 import { textToAudio } from "../../lib/features.js";
 import { logCustom } from "../../lib/logger.js";
 import {
@@ -12,28 +9,16 @@ import {
 } from "../../lib/utils.js";
 
 /**
- * Ambil audio TTS. Utamakan /api/tts, kalau gagal baru fallback ke textToAudio.
+ * Buat audio TTS dengan Google TTS tanpa API key.
  * @param {string} text
  * @returns {Promise<Buffer|null>}
  */
 async function getVoiceBuffer(text) {
-  // Tanpa APIKEY, /api/tts pasti ditolak: langsung pakai Google TTS (gratis,
-  // tanpa apikey) supaya tidak ada jeda & warning yang sia-sia.
-  if (config.APIKEY) {
-    try {
-      const api = new ApiAutoresbot(config.APIKEY);
-      const buffer = await api.getBuffer("/api/tts", { text });
-      if (buffer?.length) return buffer;
-    } catch (err) {
-      console.warn("[VN] /api/tts gagal, pakai Google TTS:", err.message);
-    }
-  }
-
   try {
     const buffer = await textToAudio(text);
     if (buffer?.length) return buffer;
   } catch (err) {
-    console.warn("[VN] fallback textToAudio gagal:", err.message);
+    console.warn("[VN] Google TTS gagal:", err.message);
   }
 
   return null;

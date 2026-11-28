@@ -1,20 +1,3 @@
-/*
-⚠️ PERINGATAN:
-Script ini **TIDAK BOLEH DIPERJUALBELIKAN** dalam bentuk apa pun!
-
-╔══════════════════════════════════════════════╗
-║                🛠️ INFORMASI SCRIPT           ║
-╠══════════════════════════════════════════════╣
-║ 📦 Version   : 5.5.0
-║ 👨‍💻 Developer  : Azhari Creative              ║
-║ 🌐 Website    : https://autoresbot.com       ║
-║ 💻 GitHub  : github.com/autoresbot/resbot-md ║
-╚══════════════════════════════════════════════╝
-
-📌 Mulai 11 April 2025,
-Script **Autoresbot** resmi menjadi **Open Source** dan dapat digunakan secara gratis:
-🔗 https://autoresbot.com
-*/
 
 import fs from 'fs';
 import moment from 'moment-timezone';
@@ -29,12 +12,16 @@ const CONNECTION = 'pairing'; // qr atau pairing
 // Contoh valid  : 'RESBTMD1', 'WABTMD12', 'RESBTMD9'
 // Contoh DITOLAK: 'RESBOTMD' (ada O), 'AZHARI12' (ada I), 'RESB0TMD' (ada 0)
 const PAIRING_CODE = '';
-const OWNER_NAME = 'Autoresbot';
-const NOMOR_BOT = ''; // 628xx nomor wa
+const OWNER_NAME = 'Mibersverse Bot';
+const NOMOR_BOT = ''; // Isi lokal lewat local.config.js // 628xx nomor wa
 const DESTINATION = 'group'; // group , private, both
-const APIKEY = ''; // apikey dari autoresbot.com (paket apikey)
 const RATE_LIMIT = 3000; // 3 detik/chat
+const UNLIMITED_LIMIT = true; // true = fitur bot tidak mengurangi limit akun lokal
 const SIMILARITY = true; // Pencarian kemiripan command (true, false)
+
+// Jadwal piket berputar sesuai nomor absen, hanya pada hari Senin–Jumat.
+// Isi semua nama dan nomor anggota, lalu tambahkan baris untuk nomor absen berikutnya.
+const JADWAL_PIKET = { tanggalAcuan: '', absenAcuan: 1, tanggalLiburTambahan: [], anggota: [] };
 // Jejak chat di console: tiap pesan dicetak MASUK -> LANJUT -> SELESAI/BERHENTI,
 // supaya ketahuan pesannya benar-benar sampai atau berhenti di fitur mana.
 //   null  = ikut MODE di bawah (nyala di development, MATI di production)
@@ -44,9 +31,9 @@ const TRACE_CHAT = null;
 const MODE = 'production'; // [production, development] (jangan di ubah kecuali anda developer)
 const VERSION = global.version; // don't edit
 
-const EMAIL = 'autoresbot@gmail.com';
+const EMAIL = '';
 const REGION = 'Indonesia';
-const WEBSITE = 'autoresbot.com';
+const WEBSITE = '';
 const DATA_OWNER = []; // cara ambil owner https://youtu.be/qrRXPCSFvRo?si=KOWdFhrScHN7Ugd4
 
 // Nama yang ditampilkan di command .owner.
@@ -54,10 +41,7 @@ const DATA_OWNER = []; // cara ambil owner https://youtu.be/qrRXPCSFvRo?si=KOWdF
 // Value: nama yang ingin ditampilkan
 // Owner yang tidak didaftarkan di sini akan memakai OWNER_NAME (kalau ownernya
 // cuma satu) atau nomornya sendiri.
-const OWNER_NAMES = {
-  '69243815079978@lid': 'Azhari',
-  '231911473578043': 'Autoresbot',
-};
+const OWNER_NAMES = {};
 
 // Konfiqurasi Chat
 const ANTI_CALL = false; // jika true (setiap yang nelpon pribadi akan di block)
@@ -78,16 +62,6 @@ const PRESENCE_UPDATE = ''; // unavailable, available, composing, recording, pau
 const ALWAYS_ONLINE = true; // jika true (bot selalu tampil "aktif" di Perangkat Tertaut)
 const TYPE_WELCOME = '1'; // 1, 2, 3, 4, 5, 6 text dan random
 const BG_WELCOME2 = 'https://api.autoresbot.com/api/maker/bg-default';
-
-// Konfiqurasi Panel
-// Tutor : https://youtu.be/ZAWb7tnKjoM?si=jMUiB13KkXE1H7IG
-const PANEL_URL = '';
-const PANEL_PLTA = '';
-const PANEL_DESCRIPTION = 'Butuh Bantuan Hubungi 628xxxxx';
-const PANEL_ID_EGG = 15;
-const PANEL_ID_LOCATION = 1;
-const PANEL_DEFAULT_DISK = 5120; // 5GB atau 0 (unlimited)
-const PANEL_DEFAULT_CPU = 90;
 
 // antibadword di grub
 const BADWORD_WARNING = 3; // Jumlah maksimum peringatan sebelum tindakan diambil
@@ -110,11 +84,11 @@ const DASHBOARD_PASSWORD = ''; // kosong = dibuat otomatis (lihat console / data
 const DASHBOARD_PORT = 3000; // hanya dipakai saat dijalankan di PC (bukan panel)
 
 const config = {
-  APIKEY,
   phone_number_bot: NOMOR_BOT,
   type_connection: CONNECTION,
   pairing_code: PAIRING_CODE,
   bot_destination: DESTINATION,
+  jadwal_piket: JADWAL_PIKET,
   owner_name: OWNER_NAME,
   owner_number: DATA_OWNER,
   owner_names: OWNER_NAMES,
@@ -123,12 +97,13 @@ const config = {
   region: REGION,
   version: VERSION,
   rate_limit: RATE_LIMIT,
+  unlimited_limit: UNLIMITED_LIMIT,
   status_prefix: true, // wajib prefix : atau false tanpa prefix
   prefix: ['.', '!', '#'],
   sticker_packname: OWNER_NAME,
   sticker_author: `Date: ${moment
     .tz('Asia/Jakarta')
-    .format('DD/MM/YY')}\nYouTube: Azhari Creative\nOwner: 0852-4615-4386`,
+    .format('DD/MM/YY')}\nDibuat Menggunakan\nMibers26Bot`,
   mode: MODE,
   commandSimilarity: SIMILARITY,
   trace_chat: TRACE_CHAT,
@@ -146,15 +121,6 @@ const config = {
   bgwelcome2: BG_WELCOME2,
   midnight_restart: MIDNIGHT_RESTART,
   scheduled: STATUS_SCHEDULED,
-  PANEL: {
-    URL: PANEL_URL,
-    KEY_APPLICATION: PANEL_PLTA,
-    description: PANEL_DESCRIPTION,
-    SERVER_EGG: PANEL_ID_EGG,
-    id_location: PANEL_ID_LOCATION,
-    default_disk: PANEL_DEFAULT_DISK,
-    cpu_default: PANEL_DEFAULT_CPU,
-  },
   SPAM: {
     limit: SPAM_LIMIT,
     couldown: SPAM_COULDOWN,

@@ -1,17 +1,177 @@
-/*
-⚠️ PERINGATAN:
-Script ini **TIDAK BOLEH DIPERJUALBELIKAN** dalam bentuk apa pun!
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import config from '../../config.js';
 
-╔══════════════════════════════════════════════╗
-║                🛠️ INFORMASI SCRIPT           ║
-╠══════════════════════════════════════════════╣
-║ 📦 Version    : 5.5.0                       ║
-║ 👨‍💻 Developer  : Azhari Creative             ║
-║ 🌐 Website    : https://autoresbot.com       ║
-║ 💻 GitHub  : github.com/autoresbot/resbot-md ║
-╚══════════════════════════════════════════════╝
+function salamJakarta() {
+  const jam = Number(
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Jakarta',
+      hour: 'numeric',
+      hourCycle: 'h23',
+    }).format(new Date()),
+  );
 
-📌 Mulai 11 April 2025,
-Script **Autoresbot** resmi menjadi **Open Source** dan dapat digunakan secara gratis:
-🔗 https://autoresbot.com
-*/
+  if (jam >= 4 && jam < 11) return 'pagi';
+  if (jam >= 11 && jam < 15) return 'siang';
+  if (jam >= 15 && jam < 18) return 'sore';
+  return 'malam';
+}
+
+function imageMessageDariUpload(upload) {
+  return {
+    url: upload.url,
+    directPath: upload.directPath,
+    mediaKey: upload.mediaKey,
+    fileSha256: upload.fileSha256,
+    fileEncSha256: upload.fileEncSha256,
+    fileLength: upload.fileLength,
+    mediaKeyTimestamp: upload.mediaKeyTimestamp,
+    mimetype: upload.mimetype || 'image/png',
+  };
+}
+
+function potong(teks, batas) {
+  const karakter = Array.from(String(teks || '').replace(/\s+/g, ' ').trim());
+  return karakter.length > batas ? `${karakter.slice(0, batas - 1).join('')}…` : karakter.join('');
+}
+
+function tanggalDisebut(teks) {
+  const bulan = '(?:jan(?:uari)?|feb(?:ruari)?|mar(?:et)?|apr(?:il)?|mei|jun(?:i)?|jul(?:i)?|agu(?:stus)?|agt|sep(?:tember)?|okt(?:ober)?|nov(?:ember)?|des(?:ember)?)';
+  const pola = new RegExp(
+    `\\b(?:\\d{4}-\\d{1,2}-\\d{1,2}|\\d{1,2}[/-]\\d{1,2}(?:[/-]\\d{2,4})?|tanggal\\s+\\d{1,2}(?:\\s+${bulan}(?:\\s+\\d{4})?)?|\\d{1,2}\\s+${bulan}(?:\\s+\\d{4})?|${bulan}\\s+\\d{1,2}(?:,?\\s+\\d{4})?|(?:hari\\s+)?(?:senin|selasa|rabu|kamis|jumat|sabtu|minggu)(?:\\s+(?:ini|depan))?|hari ini|besok|lusa|minggu depan|pekan depan|akhir pekan ini)\\b`,
+    'gi',
+  );
+  return [...new Set(Array.from(teks.matchAll(pola), ([tanggal]) => tanggal.trim()))].slice(0, 5);
+}
+
+function ringkasPesan(teks) {
+  const bagian = String(teks || '')
+    .replace(/\r/g, '')
+    .split(/\n+|(?<=[.!?])\s+/)
+    .map((kalimat) => kalimat.replace(/^[-•*\s]+/, '').trim())
+    .filter(Boolean);
+
+  if (!bagian.length) return [];
+
+  const kataPenting = /(?:harap|harus|wajib|jangan|tolong|mohon|dikumpul|dikumpulkan|kumpul|kumpulkan|tugas|ujian|kuis|presentasi|jadwal|pukul|jam|deadline|batas|terakhir|acara|pertemuan|kelas|bawa|siapkan)/i;
+  const pilihan = bagian
+    .map((kalimat, urutan) => ({
+      kalimat,
+      urutan,
+      skor: (urutan === 0 ? 2 : 0) + (kataPenting.test(kalimat) ? 4 : 0) + (tanggalDisebut(kalimat).length ? 3 : 0),
+    }))
+    .sort((a, b) => b.skor - a.skor || a.urutan - b.urutan)
+    .slice(0, 3)
+    .sort((a, b) => a.urutan - b.urutan);
+
+  return pilihan.map(({ kalimat }) => potong(kalimat, 260));
+}
+
+async function ringkasBalasan(sock, messageInfo, teks) {
+  const { remoteJid, message } = messageInfo;
+  const ringkasan = ringkasPesan(teks);
+  const tanggal = tanggalDisebut(teks);
+  const isiRingkasan = ringkasan.map((kalimat) => `• ${kalimat}`).join('\n');
+  const infoTanggal = tanggal.length
+    ? `\n\n📅 *Tanggal yang disebut:* ${tanggal.join(', ')}`
+    : '\n\n📅 Tidak ada tanggal atau tenggat yang terbaca.';
+
+  return sock.sendMessage(
+    remoteJid,
+    { text: `📝 *Ringkasan cepat*\n${isiRingkasan}${infoTanggal}` },
+    { quoted: message },
+  );
+}
+
+async function kirimPanduan(sock, messageInfo) {
+  const { remoteJid, message } = messageInfo;
+  const teks =
+    `Halo, selamat ${salamJakarta()}! 👋\n\n` +
+    `Kenalin, aku *Mibersverse Bot*, asisten untuk grup kelas ini. Aku bisa bantu cek petugas piket, ` +
+    `mengingatkan jadwal piket, mengacak nama, membagi kelompok, dan punya games seru. ` +
+    `Tekan tombol *Miberverse* di bawah untuk melihat semua fitur.`;
+  const imagePath = path.resolve('database/assets/logo_bot.png');
+  const imageBuffer = await fs.readFile(imagePath);
+
+  try {
+    const upload = await sock.zapo.message.upload(imageBuffer, {
+      type: 'image',
+      mimetype: 'image/png',
+    });
+
+    await sock.sendMessage(
+      remoteJid,
+      {
+        interactiveMessage: {
+          header: {
+            title: 'Mibersverse Bot',
+            hasMediaAttachment: true,
+            imageMessage: imageMessageDariUpload(upload),
+          },
+          body: { text: teks },
+          footer: { text: config.footer ?? '' },
+          nativeFlowMessage: {
+            buttons: [
+              {
+                name: 'quick_reply',
+                buttonParamsJson: JSON.stringify({
+                  display_text: 'Miberverse',
+                  id: 'allmenu',
+                }),
+              },
+            ],
+          },
+        },
+      },
+      { quoted: message },
+    );
+  } catch {
+    try {
+      await sock.sendMessage(
+        remoteJid,
+        {
+          image: imageBuffer,
+          caption: `${teks}\n\nKetik *.allmenu* untuk melihat semua fitur.`,
+        },
+        { quoted: message },
+      );
+    } catch {
+      await sock.sendMessage(
+        remoteJid,
+        { text: `${teks}\n\nKetik *.allmenu* untuk melihat semua fitur.` },
+        { quoted: message },
+      );
+    }
+  }
+}
+
+async function handle(sock, messageInfo) {
+  const { content, remoteJid, message, isQuoted, quotedMessage } = messageInfo;
+  const args = String(content || '').trim().toLowerCase().split(/\s+/);
+  if (args.includes('-h')) return kirimPanduan(sock, messageInfo);
+
+  if (isQuoted) {
+    const teksDibalas = quotedMessage?.text?.trim();
+    if (!teksDibalas) {
+      return sock.sendMessage(
+        remoteJid,
+        { text: 'Pesan yang dibalas belum berisi teks atau caption yang bisa diringkas.' },
+        { quoted: message },
+      );
+    }
+    return ringkasBalasan(sock, messageInfo, teksDibalas);
+  }
+
+  return sock.sendMessage(
+    remoteJid,
+    { text: `Halo, selamat ${salamJakarta()}! 👋\nKetik *.bot -h* untuk melihat panduan Mibersverse Bot.` },
+    { quoted: message ?? messageInfo.m },
+  );
+}
+
+export default {
+  handle,
+  Commands: ['bot'],
+  OnlyPremium: false,
+  OnlyOwner: false,
+};

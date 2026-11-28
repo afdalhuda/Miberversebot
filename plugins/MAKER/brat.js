@@ -1,86 +1,108 @@
-import ApiAutoresbotModule from "api-autoresbot";
-const ApiAutoresbot = ApiAutoresbotModule.default || ApiAutoresbotModule;
-import config from "../../config.js";
-import { sendImageAsSticker } from "../../lib/exif.js";
-import { logCustom } from "../../lib/logger.js";
+import { fileURLToPath } from 'url';
+import config from '../../config.js';
+import { sendImageAsSticker } from '../../lib/exif.js';
+import { reply } from '../../lib/utils.js';
+
+const UKURAN = 512;
+const LEBAR_TEKS = 432;
+const MAKS_KARAKTER = 220;
+const FONTCONFIG_FILE = fileURLToPath(new URL('./brat-fontconfig.xml', import.meta.url));
+
+function bungkusKata(ctx, text, maxWidth) {
+  const lines = [];
+  let line = '';
+
+  for (const word of text.split(/\s+/)) {
+    const candidate = line ? `${line} ${word}` : word;
+    if (ctx.measureText(candidate).width <= maxWidth) {
+      line = candidate;
+      continue;
+    }
+
+    if (line) lines.push(line);
+
+    // Pecah kata yang lebih lebar daripada area teks.
+    let part = '';
+    for (const char of word) {
+      if (part && ctx.measureText(part + char).width > maxWidth) {
+        lines.push(part);
+        part = char;
+      } else {
+        part += char;
+      }
+    }
+    line = part;
+  }
+
+  if (line) lines.push(line);
+  return lines;
+}
+
+async function buatGambarBrat(text) {
+  // Server ini punya berkas Fontconfig sistem yang rusak. Gunakan konfigurasi
+  // lokal minimal agar Canvas tidak membaca conf.d yang menghasilkan spam log.
+  if (!process.env.FONTCONFIG_FILE) process.env.FONTCONFIG_FILE = FONTCONFIG_FILE;
+  const { createCanvas } = await import('canvas');
+
+  const canvas = createCanvas(UKURAN, UKURAN);
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, UKURAN, UKURAN);
+  ctx.fillStyle = '#111111';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  let lines = [];
+  let fontSize = 88;
+  for (; fontSize >= 24; fontSize -= 2) {
+    ctx.font = `${fontSize}px Arial`;
+    lines = bungkusKata(ctx, text.toLowerCase(), LEBAR_TEKS);
+    if (lines.length <= 6 && lines.length * fontSize * 1.12 <= 420) break;
+  }
+
+  if (fontSize < 24 || lines.length > 6) {
+    throw new Error('Teks terlalu panjang untuk dibuat stiker.');
+  }
+
+  const lineHeight = fontSize * 1.12;
+  const startY = (UKURAN - lines.length * lineHeight) / 2 + lineHeight / 2;
+  lines.forEach((line, index) => {
+    ctx.fillText(line, UKURAN / 2, startY + index * lineHeight);
+  });
+
+  return canvas.toBuffer('image/png');
+}
 
 async function handle(sock, messageInfo) {
-  const { remoteJid, message, content, isQuoted, prefix, command } =
-    messageInfo;
+  const { m, remoteJid, message, content } = messageInfo;
+  const text = String(content || '').trim();
+
+  if (!text) {
+    return reply(m, 'Contoh: *.brat kelas hari ini libur*');
+  }
+  if (text.length > MAKS_KARAKTER) {
+    return reply(m, `Teks maksimal ${MAKS_KARAKTER} karakter.`);
+  }
 
   try {
-    const text =
-      content && content.trim() !== "" ? content : isQuoted?.text ?? null;
-
-    // Validasi input konten
-    if (!text) {
-      await sock.sendMessage(
-        remoteJid,
-        {
-          text: `_⚠️ Format Penggunaan:_ \n\n_💬 Contoh:_ _*${
-            prefix + command
-          } resbot*_`,
-        },
-        { quoted: message }
-      );
-      return; // Hentikan eksekusi jika tidak ada konten
-    }
-
-    // Kirimkan pesan loading dengan reaksi emoji
-    await sock.sendMessage(remoteJid, {
-      react: { text: "⏰", key: message.key },
-    });
-
-    // Bersihkan konten
-    const sanitizedContent = text.trim().replace(/\n+/g, " ");
-
-    // Buat instance API dan ambil data dari endpoint
-    const api = new ApiAutoresbot(config.APIKEY);
-
-    let buffer = false;
-    try {
-      buffer = await api.getBuffer("/api/maker/brat", {
-        text: sanitizedContent,
-      });
-    } catch (e) {
-      buffer = false;
-    }
-
-    const options = {
-      packname: config.sticker_packname,
-      author: config.sticker_author,
-    };
-
-    if (buffer) {
-      // Kirim stiker
-      await sendImageAsSticker(sock, remoteJid, buffer, options, message);
-    } else {
-      await sock.sendMessage(
-        remoteJid,
-        {
-          text: "⚠️ _Gagal membuat stiker brat. Server sedang bermasalah atau apikey tidak valid (cek .apikey). Coba lagi nanti._",
-        },
-        { quoted: message }
-      );
-    }
-  } catch (error) {
-    logCustom("info", content, `ERROR-COMMAND-${command}.txt`);
-    // Tangani kesalahan dan kirimkan pesan error ke pengguna
-    const errorMessage = `Maaf, terjadi kesalahan saat memproses permintaan Anda. Coba lagi nanti.\n\nError: ${error.message}`;
-    await sock.sendMessage(
+    const gambar = await buatGambarBrat(text);
+    await sendImageAsSticker(
+      sock,
       remoteJid,
-      {
-        text: errorMessage,
-      },
-      { quoted: message }
+      gambar,
+      { packname: config.sticker_packname, author: config.sticker_author },
+      message,
     );
+  } catch (error) {
+    console.error('[BRAT] Gagal membuat stiker:', error?.message || error);
+    await reply(m, `Gagal membuat stiker: ${error?.message || 'kesalahan tidak diketahui'}`);
   }
 }
 
 export default {
   handle,
-  Commands: ["brat"],
+  Commands: ['brat'],
   OnlyPremium: false,
   OnlyOwner: false,
-  limitDeduction: 1,
 };

@@ -5,7 +5,7 @@ import { logTracking } from '../lib/utils.js';
 /**
  * User yang sedang di-silent (.silent):
  *  1. pesannya DIHAPUS bot, dan
- *  2. semua perintahnya DIABAIKAN (game/AFK/autoai/list ikut diam).
+ *  2. semua perintahnya DIABAIKAN (game/AFK/list ikut diam).
  *
  * Penghapusan butuh bot jadi admin grup. Kalau bukan admin, penghapusan gagal
  * tapi pengabaiannya tetap berlaku — jadi fiturnya tidak mati total.

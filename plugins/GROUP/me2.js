@@ -1,5 +1,6 @@
 import { findUser } from '../../lib/users.js';
 import { isOwner, isPremiumUser } from '../../lib/users.js';
+import config from '../../config.js';
 
 async function handle(sock, messageInfo) {
   const { remoteJid, message, sender, senderLid, pushName } = messageInfo;
@@ -17,7 +18,7 @@ async function handle(sock, messageInfo) {
 ├────
 ├──
 │ Level : *${userData.level || 0}*
-│ Limit : *${userData.limit || 0}*
+│ Limit : *${config.unlimited_limit ? 'Unlimited' : userData.limit || 0}*
 │ Money : *${userData.money || 0}*
 │ Role : *${role}*
 │

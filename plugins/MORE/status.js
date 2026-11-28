@@ -36,7 +36,6 @@ async function handle(sock, messageInfo) {
 │◧ Mode Bot : ${modeSelf ? '🔒 Self (hanya owner)' : '🌐 Public'}
 │◧ Destination : ${config.bot_destination}
 ${barisGrup}│◧ Grup di-acc : ${jumlahAcc}
-│◧ APIKEY : ${config.APIKEY ? '✅ Terisi' : '❌ Kosong'}
 │◧ Owner : ${config.owner_number.length || 0}
 │◧ Rate Limit : ${config.rate_limit} ms
 │

@@ -2,7 +2,6 @@
  * configForm.js - Membaca & menulis config.js lewat form (tanpa edit file mentah).
  *
  * Tiap field menunjuk ke satu nilai literal di config.js:
- *   { const: 'APIKEY' }      => baris `const APIKEY = '...';`
  *   { prop: 'status_prefix' } => properti `status_prefix: true,` di objek config
  *
  * Saat menyimpan, HANYA teks literal nilainya yang diganti. Komentar, urutan,
@@ -97,14 +96,6 @@ const SCHEMA = [
     ],
   },
   {
-    id: 'api',
-    title: 'API Key',
-    icon: 'key',
-    fields: [
-      { const: 'APIKEY', label: 'API Key Autoresbot', type: 'secret', help: 'Dari autoresbot.com (paket apikey).' },
-    ],
-  },
-  {
     id: 'chat',
     title: 'Chat',
     icon: 'chat',
@@ -148,20 +139,6 @@ const SCHEMA = [
       { const: 'SPAM_COULDOWN', label: 'Anti Spam: Cooldown (detik)', type: 'number', min: 1 },
       { const: 'SPAM_WARNING', label: 'Anti Spam: Maks Peringatan', type: 'number', min: 1 },
       { const: 'SPAM_ACTION', label: 'Anti Spam: Tindakan', type: 'select', options: ACTIONS },
-    ],
-  },
-  {
-    id: 'panel',
-    title: 'Panel Pterodactyl',
-    icon: 'server',
-    fields: [
-      { const: 'PANEL_URL', label: 'URL Panel', type: 'text', placeholder: 'https://panel.domain.com' },
-      { const: 'PANEL_PLTA', label: 'Application Key (PLTA)', type: 'secret' },
-      { const: 'PANEL_DESCRIPTION', label: 'Deskripsi Server', type: 'text' },
-      { const: 'PANEL_ID_EGG', label: 'ID Egg', type: 'number', min: 0 },
-      { const: 'PANEL_ID_LOCATION', label: 'ID Location', type: 'number', min: 0 },
-      { const: 'PANEL_DEFAULT_DISK', label: 'Disk Default (MB)', type: 'number', min: 0, help: '0 = unlimited.' },
-      { const: 'PANEL_DEFAULT_CPU', label: 'CPU Default (%)', type: 'number', min: 0 },
     ],
   },
   {

@@ -118,7 +118,6 @@ if (major < 20) {
       'jimp@1.6.0',
       'qrcode-reader',
       'wa-sticker-formatter',
-      'api-autoresbot@1.0.6',
       'extract-zip',
     ]);
 

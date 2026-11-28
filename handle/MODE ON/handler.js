@@ -9,8 +9,6 @@ import config from '../../config.js';
 import { devlog, isDevLogEnabled } from '../../lib/devlog.js';
 import { updateUser, findUser } from '../../lib/users.js';
 import { cariUltah, tandaiUcapan, pindahkanDataLama } from '../../lib/ultahGrup.js';
-import autoAi from '../../lib/autoai.js';
-import autoSimi from '../../lib/autosimi.js';
 import autoRusuh from '../../lib/autorusuh.js';
 import { getGroupMetadata, findParticipantLatest } from '../../lib/cache.js';
 import {
@@ -755,53 +753,6 @@ async function handleModeOn(sock, messageInfo) {
         }
         await deleteMessage();
         return false; // Hentikan eksekusi jika terdeteksi virtex
-      }
-    }
-
-    // Deteksi auto-ai aktif
-    if (fitur?.autoai && command !== 'on' && command !== 'off' && !prefix) {
-      const containsAI = fullText.toLowerCase().trim().includes('ai');
-      const isQuotedMessageFromBot = (() => {
-        if (!isQuoted?.sender) return false;
-
-        // Ambil angka sebelum @
-        const senderNumber = isQuoted.sender.split('@')[0];
-
-        return senderNumber === botNumber;
-      })();
-
-      // Ambil isi pesan dari kutipan jika pesan berasal dari bot
-      const content_old = isQuotedMessageFromBot
-        ? isQuoted.text || isQuoted.content || ''
-        : undefined;
-
-      // Cek apakah tipe pesan adalah 'text' atau 'image'
-      if (type === 'text' || type === 'image' || containsAI) {
-        await autoAi(sock, messageInfo, content_old);
-        return false;
-      }
-    }
-
-    // Deteksi auto-simi aktif
-    if (fitur?.autosimi && command !== 'on' && command !== 'off') {
-      const containsSimi = fullText.toLowerCase().trim().includes('simi');
-
-      const isQuotedMessageFromBot = (() => {
-        if (!isQuoted?.sender) return false;
-
-        // Ambil angka sebelum @
-        const senderNumber = isQuoted.sender.split('@')[0];
-
-        return senderNumber === botNumber;
-      })();
-
-      const content_old = isQuotedMessageFromBot
-        ? isQuoted.text || isQuoted.content || ''
-        : undefined;
-
-      if (type === 'text' || containsSimi) {
-        await autoSimi(sock, messageInfo, content_old);
-        return false;
       }
     }
 

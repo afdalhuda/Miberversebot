@@ -165,7 +165,7 @@ async function processMessage(sock, messageInfo) {
     // sehingga hanya melindungi pencarian command. Seluruh handler di folder
     // `handle/` sudah terlanjur berjalan lebih dulu, membuat setelan 'private'
     // tidak benar-benar mematikan bot di grup: list & respon tetap dibalas,
-    // antilink tetap menghapus/kick, autoai/autosimi/autorusuh tetap menjawab,
+    // antilink tetap menghapus/kick, autorusuh tetap menjawab,
     // game tetap dijawab, dan notifikasi sewa tetap terkirim.
     // ─── Mode setup (instalasi baru) ─────────────────────────────────────
     // Selama DATA_OWNER masih kosong, .id boleh dipakai SIAPA PUN di mana pun
@@ -193,7 +193,7 @@ async function processMessage(sock, messageInfo) {
 
     // ─── Sistem .acc ─────────────────────────────────────────────────────
     // Bot diam total di grup yang belum diaktifkan owner (.acc): tidak ada
-    // handler (antilink, list, game, autoai, dll) maupun plugin yang jalan.
+    // handler (antilink, list, game, dll) maupun plugin yang jalan.
     // Owner tetap dilayani supaya bisa mengetik .acc di grup tersebut.
     if (isGroup && !isOwnerUsers && !isAccGroup(remoteJid) && !modeSetup) {
       // Alasannya dicatat lewat jejak chat (hanya muncul di mode development,
@@ -315,7 +315,7 @@ async function processMessage(sock, messageInfo) {
       }
 
       // Cek apakah perintah ini menggunakan limit
-      if (!isPremiumUsers && !isOwnerUsers && plugin.limitDeduction && !isGrubPremium) {
+      if (!config.unlimited_limit && !isPremiumUsers && !isOwnerUsers && plugin.limitDeduction && !isGrubPremium) {
         try {
           const dataUsers = await findUser(senderLid, 'Debug 1');
           if (!dataUsers) {

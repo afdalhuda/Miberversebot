@@ -2,24 +2,6 @@
 
 Kumpulan potongan kode yang sering dipakai saat membuat plugin Resbot MD.
 
-## API autoresbot.com
-
-Package: `api-autoresbot` (sudah termasuk di `package.json`).
-
-```javascript
-// Request biasa
-const response = await api.get('/api/random/zikir');
-
-// Request dengan parameter
-const response = await api.get('/api/gemini', { text: content });
-
-// Request dengan response buffer
-const response = await api.getBuffer('/api/maker/attp2', { text: content });
-
-// Upload media sementara
-const response = await api.tmpUpload(mediaPath);
-```
-
 ## Mengirim Pesan
 
 ```javascript

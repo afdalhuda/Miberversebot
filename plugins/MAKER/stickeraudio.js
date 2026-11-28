@@ -21,7 +21,7 @@
  * "VN/audio" di atas juga mencakup file audio yang dikirim sebagai DOKUMEN
  * (mis. lagu .mp3 lewat menu File) — lihat mediaSa di lib/stickerAudioCache.js.
  *
- * Tanpa APIKEY semua cara tetap jalan: suara teks langsung memakai Google TTS.
+ * Suara teks dibuat secara lokal memakai Google TTS.
  *
  * VIDEO/GIF diperlakukan seperti gambar (sumber visual), hanya saja hasilnya
  * stiker animasi (hingga DURASI_MAKS detik, dipendekkan bila gagal) dan suara
@@ -571,7 +571,7 @@ const BIAYA_LIMIT = 1;
 
 /** Data user yang perlu dipotong limitnya, atau null bila bebas limit. */
 async function userBerlimit(senderLid, remoteJid) {
-  if (!senderLid || isPremiumUser(senderLid) || isOwner(senderLid)) return null;
+  if (config.unlimited_limit || !senderLid || isPremiumUser(senderLid) || isOwner(senderLid)) return null;
   const grup = await findGroup(remoteJid);
   if (grup?.fitur?.premium && new Date(grup.fitur.premium) > new Date()) return null;
   const data = await findUser(senderLid, 'SA limit');
