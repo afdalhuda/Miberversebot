@@ -1,18 +1,3 @@
-/*
-⚠️ PERINGATAN:
-Script ini **TIDAK BOLEH DIPERJUALBELIKAN** dalam bentuk apa pun!
-
-╔══════════════════════════════════════════════╗
-║                🛠️ INFORMASI SCRIPT           ║
-╠══════════════════════════════════════════════╣
-║ 📦 Version   : 5.5.0
-║ 👨‍💻 Developer  : Azhari Creative              ║
-║ 🌐 Website    : https://autoresbot.com       ║
-║ 💻 GitHub  : github.com/autoresbot/resbot-md ║
-╚══════════════════════════════════════════════╝
-
-📌 Script ini Open Source dan gratis.
-*/
 // ─── Setelan jaringan (IPv4 dulu, Happy Eyeballs 2 detik) ───
 // HARUS import pertama: dievaluasi sebelum modul lain sempat membuka koneksi.
 import './lib/netBootstrap.js';
