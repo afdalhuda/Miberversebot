@@ -2,7 +2,7 @@
 mibervere whatsapp bot 
 
 # Get started
-before run this bot make sure you install libreoffice and pdfcpu tools
+before run this bot make sure you install libreoffice and pdfcpu tools\n
 sudo apt install -y \
   ca-certificates curl git build-essential python3 pkg-config \
   libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev \
@@ -10,5 +10,5 @@ sudo apt install -y \
   ffmpeg libreoffice-writer
 
 # install 
-npm install
-npm start
+npm install \n
+npm start 
