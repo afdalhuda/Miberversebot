@@ -3,9 +3,8 @@ import { getGroupMetadata } from "../../lib/cache.js";
 import { sendMessageWithMention, logTracking } from "../../lib/utils.js";
 
 async function handle(sock, messageInfo) {
-  const { remoteJid, message, isGroup, sender, senderType } = messageInfo;
+  const { remoteJid, message, isGroup, senderType } = messageInfo;
 
-  // ✅ Cek apakah permainan hanya untuk grup
   if (!isGroup) {
     return sock.sendMessage(
       remoteJid,
@@ -23,25 +22,30 @@ async function handle(sock, messageInfo) {
       return;
     }
 
-    const groupName = groupMetadata.subject;
     const participants = groupMetadata?.participants || [];
 
-    // ✅ Pilih peserta acak (bukan pengirim)
-    let randomParticipant;
-    do {
-      randomParticipant =
-        participants[Math.floor(Math.random() * participants.length)];
-    } while (
-      randomParticipant?.id === sender ||
-      randomParticipant?.phoneNumber === sender
-    );
+    if (participants.length < 2) {
+      return sock.sendMessage(
+        remoteJid,
+        { text: "Anggota grup kurang dari 2 orang, tidak bisa dijodohkan." },
+        { quoted: message }
+      );
+    }
 
-    const targetJid = randomParticipant.phoneNumber || randomParticipant.id;
-    const senderClean = sender.split("@")[0];
-    const targetClean =
-      typeof targetJid === "string" ? targetJid.split("@")[0] : "unknown";
+    // ✅ Ambil 2 peserta acak yang berbeda
+    const pool = [...participants];
+    const pickRandom = () =>
+      pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
 
-    // ✅ Pesan lucu/kreatif acak
+    const person1 = pickRandom();
+    const person2 = pickRandom();
+
+    const jid1 = person1.phoneNumber || person1.id;
+    const jid2 = person2.phoneNumber || person2.id;
+
+    const getNumber = (jid) =>
+      typeof jid === "string" ? jid.split("@")[0] : "unknown";
+
     const randomMessages = [
       "Cocok banget, jodoh sejati! 😍💖 Jangan lupa kasih tau teman-teman kalian yang lagi cari jodoh!",
       "Hati-hati, jangan sampai kalian baper ya! 😜",
@@ -55,12 +59,10 @@ async function handle(sock, messageInfo) {
     const randomMessage =
       randomMessages[Math.floor(Math.random() * randomMessages.length)];
 
-    // ✅ Buat pesan akhir
-    const jadianMessage = `@${senderClean} ❤️ @${targetClean}\n\n${randomMessage}`;
+    const jadianMessage = `@${getNumber(jid1)} ❤️ @${getNumber(jid2)}\n\n${randomMessage}`;
 
-    // ✅ Kirim dengan mention
     await sendMessageWithMention(sock, remoteJid, jadianMessage, message, senderType, {
-      mentions: [sender, targetJid],
+      mentions: [jid1, jid2],
     });
   } catch (error) {
     console.error("❌ Error saat mengambil metadata grup:", error);
