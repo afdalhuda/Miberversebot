@@ -3,7 +3,7 @@ import { getGroupMetadata } from "../../lib/cache.js";
 import { sendMessageWithMention, logTracking } from "../../lib/utils.js";
 
 async function handle(sock, messageInfo) {
-  const { remoteJid, message, isGroup, senderType } = messageInfo;
+  const { remoteJid, message, isGroup, sender, senderType } = messageInfo;
 
   if (!isGroup) {
     return sock.sendMessage(
@@ -24,24 +24,45 @@ async function handle(sock, messageInfo) {
 
     const participants = groupMetadata?.participants || [];
 
-    if (participants.length < 2) {
+    // ✅ Cek apakah ada yang di-tag
+    const mentioned =
+      messageInfo.mentionedJid ||
+      message?.message?.extendedTextMessage?.contextInfo?.mentionedJid ||
+      [];
+
+    // Kalau ada tag -> pakai yang di-tag, kalau tidak -> pakai pengirim
+    const targetJid = mentioned[0] || sender;
+
+    const isSame = (p, jid) => p.id === jid || p.phoneNumber === jid;
+
+    const firstParticipant = participants.find((p) => isSame(p, targetJid));
+
+    // Kalau yang di-tag bukan anggota grup
+    if (mentioned[0] && !firstParticipant) {
       return sock.sendMessage(
         remoteJid,
-        { text: "Anggota grup kurang dari 2 orang, tidak bisa dijodohkan." },
+        { text: "Orang yang kamu tag bukan anggota grup ini." },
         { quoted: message }
       );
     }
 
-    // ✅ Ambil 2 peserta acak yang berbeda
-    const pool = [...participants];
-    const pickRandom = () =>
-      pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+    // ✅ Pool random: semua peserta kecuali orang pertama
+    const pool = participants.filter((p) => !isSame(p, targetJid));
 
-    const person1 = pickRandom();
-    const person2 = pickRandom();
+    if (pool.length === 0) {
+      return sock.sendMessage(
+        remoteJid,
+        { text: "Tidak ada anggota lain untuk dijodohkan." },
+        { quoted: message }
+      );
+    }
 
-    const jid1 = person1.phoneNumber || person1.id;
-    const jid2 = person2.phoneNumber || person2.id;
+    const randomParticipant = pool[Math.floor(Math.random() * pool.length)];
+
+    const jid1 = firstParticipant
+      ? firstParticipant.phoneNumber || firstParticipant.id
+      : targetJid;
+    const jid2 = randomParticipant.phoneNumber || randomParticipant.id;
 
     const getNumber = (jid) =>
       typeof jid === "string" ? jid.split("@")[0] : "unknown";
